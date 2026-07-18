@@ -1,0 +1,112 @@
+{% extends 'layout.html' %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold">Reports Dashboard</h2>
+        <p class="text-muted">Sales & Payout Analytics</p>
+    </div>
+
+    <a href="{{ url_for('dashboard') }}" class="btn btn-primary">
+        Back to Dashboard
+    </a>
+</div>
+
+<div class="row">
+
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                Sales Status Report
+            </div>
+
+            <div class="card-body">
+                <canvas id="statusChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                Monthly Earnings
+            </div>
+
+            <div class="card-body">
+                <canvas id="monthlyChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+const statusData = {{ report_data.status_breakdown | tojson }};
+const monthlyData = {{ report_data.monthly_totals | tojson }};
+
+new Chart(
+    document.getElementById("statusChart"),
+    {
+        type: "doughnut",
+
+        data: {
+            labels: statusData.map(item => item.label),
+
+            datasets: [{
+                data: statusData.map(item => item.value),
+
+                backgroundColor: [
+                    "#ffc107",
+                    "#198754",
+                    "#dc3545"
+                ]
+            }]
+        },
+
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: "bottom"
+                }
+            }
+        }
+    }
+);
+
+
+new Chart(
+    document.getElementById("monthlyChart"),
+    {
+        type: "bar",
+
+        data: {
+            labels: monthlyData.map(item => item.month),
+
+            datasets: [{
+                label: "Monthly Earnings",
+
+                data: monthlyData.map(item => item.total),
+
+                backgroundColor: "#0d6efd"
+            }]
+        },
+
+        options: {
+            responsive: true,
+
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    }
+);
+
+</script>
+
+{% endblock %}

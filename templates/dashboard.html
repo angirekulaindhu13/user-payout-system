@@ -1,0 +1,339 @@
+{% extends 'layout.html' %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Dashboard</h2>
+        <p class="text-muted mb-0">
+            Welcome, {{ current_user.name }}.
+        </p>
+    </div>
+
+    {% if is_admin %}
+    <form method="post" action="{{ url_for('advance_payout') }}">
+        <button class="btn btn-success">
+            Process Advance Payouts
+        </button>
+    </form>
+    {% endif %}
+</div>
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <div class="text-muted small">Total Earnings</div>
+                <h3 class="mt-2">
+                    ${{ "%.2f"|format(metrics.total_earnings) }}
+                </h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <div class="text-muted small">Pending Earnings</div>
+                <h3 class="mt-2">
+                    ${{ "%.2f"|format(metrics.pending_earnings) }}
+                </h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <div class="text-muted small">Approved Earnings</div>
+                <h3 class="mt-2">
+                    ${{ "%.2f"|format(metrics.approved_earnings) }}
+                </h3>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <div class="text-muted small">Rejected Earnings</div>
+                <h3 class="mt-2">
+                    ${{ "%.2f"|format(metrics.rejected_earnings) }}
+                </h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <div class="text-muted small">Advance Paid</div>
+                <h3 class="mt-2">
+                    ${{ "%.2f"|format(metrics.advance_paid) }}
+                </h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <div class="text-muted small">Withdrawable Balance</div>
+                <h3 class="mt-2">
+                    ${{ "%.2f"|format(metrics.withdrawable_balance) }}
+                </h3>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% if not is_admin %}
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+
+        <h4 class="card-title mb-3">
+            Withdraw Funds
+        </h4>
+
+        <div class="alert alert-info">
+            Available Balance :
+            <strong>
+                ${{ "%.2f"|format(metrics.withdrawable_balance) }}
+            </strong>
+        </div>
+
+        <form method="post" action="{{ url_for('withdraw') }}" class="row g-2 align-items-end">
+
+            <div class="col-md-8">
+                <label class="form-label">
+                    Amount
+                </label>
+
+                <input
+                    type="number"
+                    step="0.01"
+                    class="form-control"
+                    name="amount"
+                    required>
+            </div>
+
+            <div class="col-md-4">
+                <button class="btn btn-primary w-100">
+                    Withdraw
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+{% endif %}
+
+{% if is_admin %}
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+
+        <h4 class="card-title mb-3">
+            Retry Failed Payouts
+        </h4>
+
+        <form method="post"
+              action="{{ url_for('retry_payout') }}"
+              class="row g-2 align-items-end">
+
+            <div class="col-md-8">
+                <label class="form-label">
+                    Payout ID
+                </label>
+
+                <input
+                    type="number"
+                    class="form-control"
+                    name="payout_id"
+                    required>
+
+            </div>
+
+            <div class="col-md-4">
+                <button class="btn btn-warning w-100">
+                    Retry
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+{% endif %}
+
+<div class="card shadow-sm border-0 mb-4">
+
+    <div class="card-body">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+
+            <h4 class="card-title mb-0">
+                Recent Sales
+            </h4>
+
+            <a
+                class="btn btn-outline-primary btn-sm"
+                href="{{ url_for('sales') }}">
+                Manage Sales
+            </a>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-striped align-middle">
+
+                <thead>
+
+                <tr>
+
+                    <th>ID</th>
+
+                    {% if is_admin %}
+                    <th>User</th>
+                    {% endif %}
+
+                    <th>Brand</th>
+                    <th>Earnings</th>
+                    <th>Status</th>
+                    <th>Advance</th>
+                    <th>Final Amount</th>
+
+                </tr>
+
+                </thead>
+
+                <tbody>
+
+                {% for sale in sales %}
+
+                <tr>
+
+                    <td>{{ sale.id }}</td>
+
+                    {% if is_admin %}
+                    <td>{{ sale.user_id }}</td>
+                    {% endif %}
+
+                    <td>{{ sale.brand }}</td>
+
+                    <td>
+                        ${{ "%.2f"|format(sale.earnings) }}
+                    </td>
+
+                    <td>
+
+                        {% if sale.status=="Pending" %}
+                        <span class="badge bg-warning">
+                            {{ sale.status }}
+                        </span>
+
+                        {% elif sale.status=="Approved" %}
+                        <span class="badge bg-success">
+                            {{ sale.status }}
+                        </span>
+
+                        {% else %}
+                        <span class="badge bg-danger">
+                            {{ sale.status }}
+                        </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        {% if sale.advance_paid %}
+                        Yes
+                        {% else %}
+                        No
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+                        ${{ "%.2f"|format(sale.final_amount) }}
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% if is_admin %}
+
+<div class="card shadow-sm border-0">
+
+    <div class="card-body">
+
+        <h4 class="card-title mb-3">
+            Users
+        </h4>
+
+        <div class="table-responsive">
+
+            <table class="table table-striped">
+
+                <thead>
+
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                </tr>
+
+                </thead>
+
+                <tbody>
+
+                {% for user in users %}
+
+                <tr>
+
+                    <td>{{ user.id }}</td>
+                    <td>{{ user.name }}</td>
+                    <td>{{ user.email }}</td>
+                    <td>{{ user.role }}</td>
+
+                </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endif %}
+
+{% endblock %}

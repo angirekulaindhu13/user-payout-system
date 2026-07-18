@@ -1,0 +1,26 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-5">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <div class="p-3 rounded-circle bg-primary text-white"><i class="bi bi-cash-coin fs-3"></i></div>
+          <div>
+            <h1 class="display-6 fw-bold mb-1">User Payout Management System</h1>
+            <p class="text-muted mb-0">A polished Flask and SQLite project for sales, payouts, withdrawals, and reporting.</p>
+          </div>
+        </div>
+        <p class="lead">Manage commissions, approve payouts, monitor balances, and review reporting with a professional UI designed for internship-ready delivery.</p>
+        <div class="d-flex gap-2 flex-wrap mt-4">
+          {% if current_user %}
+            <a class="btn btn-primary" href="{{ url_for('dashboard') }}">Open Dashboard</a>
+          {% else %}
+            <a class="btn btn-primary" href="{{ url_for('login') }}">Login</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

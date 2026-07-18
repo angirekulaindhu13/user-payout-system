@@ -1,0 +1,20 @@
+body {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f8fbff 0%, #eef4ff 100%);
+}
+
+.card {
+  border-radius: 1rem;
+}
+
+.table th {
+  white-space: nowrap;
+}
+
+.badge {
+  font-size: 0.8rem;
+}
+
+.navbar-brand {
+  letter-spacing: 0.04em;
+}
